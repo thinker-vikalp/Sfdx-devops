@@ -10,7 +10,7 @@ jobs:
   setup-salesforce:
     name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
-    environment: sandbox
+    environment: qa-sandbox
 
     steps:
       - name: Checkout

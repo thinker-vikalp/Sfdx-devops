@@ -85,25 +85,14 @@ jobs:
         run: exit 1
 
       # 7. Create Salesforce authentication file
-      - name: Prepare Salesforce Authentication
-        env:
-          SFDX_AUTH_URL: ${{ secrets.SF_SDX_AUTH_URL }}
-        run: |
-          if [ -z "$SFDX_AUTH_URL" ]; then
-            echo "::error::SF_SDX_AUTH_URL secret is missing."
-            exit 1
-          fi
-
-          mkdir -p tmp
-          printf '%s' "$SFDX_AUTH_URL" > tmp/authfile.txt
-
-      # 8. Authenticate with Salesforce
       - name: Authenticate with Salesforce
         run: |
           sf org login sfdx-url \
             --sfdx-url-file tmp/authfile.txt \
             --set-default \
-            --alias "${{ env.ORG_DEFAULT_ALIAS }}"
+            --alias fslSandbox
+
+      
 
       # 9. Validate Salesforce Deployment
       - name: Validate Deployment

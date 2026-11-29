@@ -7,6 +7,14 @@ on:
 permissions:
   contents: read
   pull-requests: write
+ 
+
+env:
+  ORG_DEFAULT_ALIAS: fslSandbox
+  NODE_VERSION: >=20.9.0
+  PYTHON_VERSION: >=3.10
+  SF_CLI_VERSION: latest
+
 
 jobs:
   setup-salesforce:
@@ -23,7 +31,8 @@ jobs:
       - name: Ensure node v20.9.0 or greater
         uses: actions/setup-node@v5
         with:
-          node-version: '>=20.9.0'
+          node-version: ${{env.NODE_VERSION}}
+
       - name: Ensure java v11 or greater
         uses: actions/setup-java@v5
         with:
@@ -32,12 +41,12 @@ jobs:
       - name: Ensure python v3.10 or greater
         uses: actions/setup-python@v6
         with:
-          python-version: '>=3.10'
+          python-version: ${{env.PYTHON_VERSION}}
 
           
 
       - name: Setup Salesforce CLI
-        run: npm install --global @salesforce/cli@latest
+        run: npm install --global @salesforce/cli@${{env.latest}}
 
       - name: Check CLI Version
         run: sf --version
@@ -50,7 +59,7 @@ jobs:
       - name: Verify Installed Plugins
         run: sf plugins
 
-      - name: Run Salesforce Code Analyzer
+       - name: Run Salesforce Code Analyzer
         id: run-code-analyzer
         uses: forcedotcom/run-code-analyzer@v2
         with:

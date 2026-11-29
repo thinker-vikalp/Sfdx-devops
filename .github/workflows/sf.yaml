@@ -11,8 +11,8 @@ permissions:
 
 env:
   ORG_DEFAULT_ALIAS: fslSandbox
-  NODE_VERSION: >=20.9.0
-  PYTHON_VERSION: >=3.10
+  NODE_VERSION: ">=20.9.0"
+  PYTHON_VERSION: ">=3.10"
   SF_CLI_VERSION: latest
 
 

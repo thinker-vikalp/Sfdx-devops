@@ -1,4 +1,3 @@
-```yaml
 name: Salesforce Pipeline
 
 run-name: Sandbox Pipeline running
@@ -147,4 +146,3 @@ jobs:
             --manifest manifest/package.xml \
             --test-level RunLocalTests \
             --wait 60
-```

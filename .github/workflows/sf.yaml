@@ -12,7 +12,7 @@ permissions:
   contents: read
   pull-requests: write
 
-environment:qa-sandbox
+environment: qa-sandbox
 env:
   ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS}}
   NODE_VERSION: ${{vars.NODE_VERSION}}

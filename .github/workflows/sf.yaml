@@ -1,4 +1,3 @@
-
 name: Salesforce Pipeline
 
 run-name: Sandbox Pipeline running
@@ -18,9 +17,9 @@ jobs:
     name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
 
-    environment: qa-sanox
+    environment: qa-sandbox
     env:
-      ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS    }}
+      ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS}}
       NODE_VERSION: ${{vars.NODE_VERSION}}
       PYTHON_VERSION: ${{vars.PYTHON_VERSION}}
       JAVA_VERSION: ${{vars.JAVA_VERSION}}

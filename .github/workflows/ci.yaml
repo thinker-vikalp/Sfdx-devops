@@ -1,18 +1,32 @@
 name: CI Pipeline
+
 run-name: CI pipeline is running.....
 
-on: 
+on:
   push:
 
-
 jobs:
-  build-and-validate:
-    name: Build & Validate
+  setup-salesforce:
+    name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
 
     steps:
-      - name: Print
-        run: echo "This is first pipeline"
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Info
-        run: echo "This is fist line"
+      - name: Validate Encryption Secrets
+        shell: bash
+        env:
+          KEY: ${{ secrets.DECRYPTION_KEY }}
+          IV: ${{ secrets.DECRYPTION_IV }}
+        run: |
+          echo "Checking encryption secrets..."
+
+          echo "Key length: ${#KEY}"
+          echo "IV length: ${#IV}"
+
+          echo "Key hex validation:"
+          [[ "$KEY" =~ ^[0-9a-fA-F]{64}$ ]] && echo "Valid" || echo "Invalid"
+
+          [[ "$IV" =~ ^[0-9a-fA-F]{32}$ ]] && echo "IV format valid" || echo "IV invalid"
+```

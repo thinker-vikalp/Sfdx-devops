@@ -31,3 +31,23 @@ jobs:
           [[ "$KEY" =~ ^[0-9a-fA-F]{64}$ ]] && echo "Valid" || echo "Invalid"
 
           [[ "$IV" =~ ^[0-9a-fA-F]{32}$ ]] && echo "IV format valid" || echo "IV invalid"
+
+      - name: Decrypt Server Key
+        shell: bash
+        env:
+          KEY: ${{ secrets.DECRYPTION_KEY }}
+          IV: ${{ secrets.DECRYPTION_IV }}
+        run: |
+          echo "Starting private key decryption..."
+
+          openssl enc -nosalt -aes-256-cbc -d \
+            -in assets/dev/server.key.enc \
+            -out assets/dev/server.key \
+            -K "$KEY" \
+            -iv "$IV"
+
+          echo "Decryption completed successfully."
+
+          openssl pkey -in assets/dev/server.key -check -noout
+
+          echo "Private key validation successful."

@@ -105,7 +105,7 @@ jobs:
 
       # 10. Deploy only after changes are merged into sandbox
       - name: Deploy Components to Salesforce
-        if: github.event_name == 'push' && github.ref == 'refs/heads/sandbox'
+        #if: github.event_name == 'push' && github.ref == 'refs/heads/sandbox'
         run: |
           sf project deploy start \
             --target-org "${{ env.ORG_DEFAULT_ALIAS }}" \

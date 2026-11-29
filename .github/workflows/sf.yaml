@@ -4,7 +4,7 @@ name: Salesforce Pipeline
 run-name: Sandbox Pipeline running
 
 on:
-  push:
+  pull_request:
 
 jobs:
   setup-salesforce:

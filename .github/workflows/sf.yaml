@@ -91,11 +91,7 @@ jobs:
 
       - name: Decrypt the encripted file
         run: |
-          openssl enc -nosalt -aes-256-cbc -d \
-          -in ${{ secrets.ENCRYPTION_KEY_FILE}} \
-          -out ${{ secrets.JWT_KEY_FILE}} \
-          -K ${{ secrets.DECRYPTION_KEY}} \
-          -iv ${{ secrets.DECRYPTION_IV}}   
+          openssl enc -nosalt -aes-256-cbc -d -in ${{ secrets.ENCRYPTION_KEY_FILE}} -out ${{ secrets.JWT_KEY_FILE}} -K ${{ secrets.DECRYPTION_KEY}} -iv ${{ secrets.DECRYPTION_IV}}   
 
       # 7. Create Salesforce authentication file
       - name: Authenticate with Salesforce

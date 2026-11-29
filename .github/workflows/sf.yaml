@@ -21,8 +21,8 @@ jobs:
     environment: qa-sanox
     env:
       ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS    }}
-      NODE_VERSION: ${{vars.NODE_VE    RSION}}
-      PYTHON_VERSION: ${{vars.PYTHON_V    ERSION}}
+      NODE_VERSION: ${{vars.NODE_VERSION}}
+      PYTHON_VERSION: ${{vars.PYTHON_VERSION}}
       JAVA_VERSION: ${{vars.JAVA_VERSION}}
       SF_CLI_VERSION: ${{vars.SF_CLI_VERSION}}
 

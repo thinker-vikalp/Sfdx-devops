@@ -2,7 +2,7 @@ name: Salesforce Pipeline
 run-name: Sandbox Pipeline running
 
 on:
-  pull_request:
+  push:
 
 jobs:
   setup-salesforce:
@@ -46,7 +46,7 @@ jobs:
       - name: Verify Installed Plugins
         run: sf plugins
 
-       - name: Run Salesforce Code Analyzer
+      - name: Run Salesforce Code Analyzer
         id: run-code-analyzer
         uses: forcedotcom/run-code-analyzer@v2
         with:

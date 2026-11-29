@@ -46,3 +46,10 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+
+# Salesforce sensitive credentials
+assets/dev/keys
+assets/dev/server.key
+assets/dev/server.pass.key
+*.key

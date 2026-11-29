@@ -91,10 +91,17 @@ jobs:
       # 7. Create Salesforce authentication file
       - name: Authenticate with Salesforce
         run: |
-          sf org login sfdx-url \
-            --sfdx-url-file tmp/authfile.txt \
-            --set-default \
-            --alias fslSandbox
+          sf org login jwt --client-id 3MVG9q1QtmtQJRz8fKbYjvT52OwVAE1nqFSLvoZ82EH7r4DkWRx98QhuyL_a10SKIO3Kd1Qo97PuqxiWq7aAo \
+            --jwt-key-file assets/dev/server.key \
+            --username deploymentuser@vivax.com \
+            --set-default --alias DEV_INT_ORG \
+            --instance-url https://test.salesforce.com
+
+        #run: |
+  #        sf org login sfdx-url \
+  #          --sfdx-url-file tmp/authfile.txt \
+  #          --set-default \
+  #          --alias fslSandbox
 
       
 

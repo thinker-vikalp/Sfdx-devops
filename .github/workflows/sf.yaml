@@ -1,4 +1,3 @@
-
 name: Salesforce Pipeline
 
 run-name: Sandbox Pipeline running
@@ -12,17 +11,20 @@ permissions:
   contents: read
   pull-requests: write
 
-env:
-  ORG_DEFAULT_ALIAS: fslSandbox
-  NODE_VERSION: ">=20.9.0"
-  PYTHON_VERSION: ">=3.10"
-  JAVA_VERSION: ">=11"
-  SF_CLI_VERSION: latest
 
 jobs:
   setup-salesforce:
     name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
+
+    environment: qa-sandbox
+    env:
+      ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS}}
+      NODE_VERSION: ${{vars.NODE_VERSION}}
+      PYTHON_VERSION: ${{vars.PYTHON_VERSION}}
+      JAVA_VERSION: ${{vars.JAVA_VERSION}}
+      SF_CLI_VERSION: ${{vars.SF_CLI_VERSION}}
+
 
     steps:
       # 1. Checkout repository

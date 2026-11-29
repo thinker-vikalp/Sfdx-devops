@@ -1,3 +1,4 @@
+```yaml
 name: Salesforce Pipeline
 
 run-name: Sandbox Pipeline running
@@ -13,20 +14,19 @@ permissions:
   contents: read
   pull-requests: write
 
-
 jobs:
   setup-salesforce:
     name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
 
     environment: qa-sandbox
-    env:
-      ORG_DEFAULT_ALIAS: ${{vars.ORG_DEFAULT_ALIAS}}
-      NODE_VERSION: ${{vars.NODE_VERSION}}
-      PYTHON_VERSION: ${{vars.PYTHON_VERSION}}
-      JAVA_VERSION: ${{vars.JAVA_VERSION}}
-      SF_CLI_VERSION: ${{vars.SF_CLI_VERSION}}
 
+    env:
+      ORG_DEFAULT_ALIAS: ${{ vars.ORG_DEFAULT_ALIAS }}
+      NODE_VERSION: ${{ vars.NODE_VERSION }}
+      PYTHON_VERSION: ${{ vars.PYTHON_VERSION }}
+      JAVA_VERSION: ${{ vars.JAVA_VERSION }}
+      SF_CLI_VERSION: ${{ vars.SF_CLI_VERSION }}
 
     steps:
       # 1. Checkout repository
@@ -88,43 +88,63 @@ jobs:
           steps.run-code-analyzer.outputs.num-violations > 10
         run: exit 1
 
-
-      - name: Decrypt the encripted file
+      # 7. Decrypt Salesforce Private Key
+      - name: Decrypt Private Key
+        env:
+          DECRYPTION_KEY: ${{ secrets.DECRYPTION_KEY }}
+          DECRYPTION_IV: ${{ secrets.DECRYPTION_IV }}
         run: |
-          openssl enc -nosalt -aes-256-cbc -d -in ${{ secrets.ENCRYPTION_KEY_FILE}} -out ${{ secrets.JWT_KEY_FILE}} -K ${{ secrets.DECRYPTION_KEY}} -iv ${{ secrets.DECRYPTION_IV}}   
+          ENCRYPTED_FILE="assets/dev/server.key.enc"
+          DECRYPTED_FILE="assets/dev/server.key"
 
-      # 7. Create Salesforce authentication file
+          echo "Checking encrypted private key..."
+
+          if [ ! -f "$ENCRYPTED_FILE" ]; then
+            echo "ERROR: Encrypted private key not found."
+            exit 1
+          fi
+
+          openssl enc -nosalt -aes-256-cbc -d -a \
+            -in "$ENCRYPTED_FILE" \
+            -out "$DECRYPTED_FILE" \
+            -K "$DECRYPTION_KEY" \
+            -iv "$DECRYPTION_IV"
+
+          chmod 600 "$DECRYPTED_FILE"
+
+          echo "Validating decrypted private key..."
+          openssl pkey -in "$DECRYPTED_FILE" -check -noout
+
+      # 8. Authenticate with Salesforce
       - name: Authenticate with Salesforce
+        env:
+          CONSUMER_KEY: ${{ secrets.CONSUMER_KEY }}
+          DEPLOYMENT_USERNAME: ${{ secrets.DEPLOYMENT_USER_USERNAME }}
+          HUB_LOGIN_URL: ${{ vars.HUB_LOGIN_URL }}
         run: |
-          sf org login jwt --client-id ${{ secrets.CONSUMER_KEY}} \
-            --jwt-key-file ${{ secrets.JWT_KEY_FILE}} \
-            --username ${{ secrets.DEPLOYMENT_USER_USERNAME }} \
-            --set-default --alias ${{ vars.ORG_DEFAULT_ALIAS}} \
-            --instance-url ${{ vars.HUB_LOGIN_URL}}
-
-        #run: |
-  #        sf org login sfdx-url \
-  #          --sfdx-url-file tmp/authfile.txt \
-  #          --set-default \
-  #          --alias fslSandbox
-
-      
+          sf org login jwt \
+            --client-id "$CONSUMER_KEY" \
+            --jwt-key-file assets/dev/server.key \
+            --username "$DEPLOYMENT_USERNAME" \
+            --set-default \
+            --alias "$ORG_DEFAULT_ALIAS" \
+            --instance-url "$HUB_LOGIN_URL"
 
       # 9. Validate Salesforce Deployment
       - name: Validate Deployment
         run: |
           sf project deploy validate \
-            --target-org "${{ env.ORG_DEFAULT_ALIAS }}" \
+            --target-org "$ORG_DEFAULT_ALIAS" \
             --manifest manifest/package.xml \
             --test-level RunLocalTests \
             --wait 60
 
-      # 10. Deploy only after changes are merged into sandbox
+      # 10. Deploy Components to Salesforce
       - name: Deploy Components to Salesforce
-        #if: github.event_name == 'push' && github.ref == 'refs/heads/sandbox'
         run: |
           sf project deploy start \
-            --target-org "${{ env.ORG_DEFAULT_ALIAS }}" \
+            --target-org "$ORG_DEFAULT_ALIAS" \
             --manifest manifest/package.xml \
             --test-level RunLocalTests \
             --wait 60
+```

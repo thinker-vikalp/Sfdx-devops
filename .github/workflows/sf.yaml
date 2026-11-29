@@ -1,75 +1,82 @@
+
 name: Salesforce Pipeline
+
 run-name: Sandbox Pipeline running
 
 on:
   pull_request:
+    branches:
+      - sandbox
 
 permissions:
   contents: read
   pull-requests: write
- 
 
 env:
   ORG_DEFAULT_ALIAS: fslSandbox
   NODE_VERSION: ">=20.9.0"
   PYTHON_VERSION: ">=3.10"
+  JAVA_VERSION: ">=11"
   SF_CLI_VERSION: latest
-
 
 jobs:
   setup-salesforce:
-    name: Setup Salesforce
+    name: Salesforce CI/CD Pipeline
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-       # PREREQUISITES - Only needed if the runner doesn't already satisfy these requirements.
-      - name: Ensure node v20.9.0 or greater
+      # 2. Install prerequisites
+      - name: Ensure Node.js v20.9.0 or greater
         uses: actions/setup-node@v5
         with:
-          node-version: ${{env.NODE_VERSION}}
+          node-version: ${{ env.NODE_VERSION }}
 
-      - name: Ensure java v11 or greater
+      - name: Ensure Java v11 or greater
         uses: actions/setup-java@v5
         with:
-          java-version: '>=11'
-          distribution: 'zulu'
-      - name: Ensure python v3.10 or greater
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: zulu
+
+      - name: Ensure Python v3.10 or greater
         uses: actions/setup-python@v6
         with:
-          python-version: ${{env.PYTHON_VERSION}}
+          python-version: ${{ env.PYTHON_VERSION }}
 
-          
-
+      # 3. Install Salesforce CLI
       - name: Setup Salesforce CLI
-        run: npm install --global @salesforce/cli@${{env.latest}}
+        run: npm install --global @salesforce/cli@${{ env.SF_CLI_VERSION }}
 
       - name: Check CLI Version
         run: sf --version
 
+      # 4. Install Salesforce Code Analyzer
       - name: Install Salesforce Code Analyzer
-        run: |
-          sf --help
-          sf plugins install code-analyzer
+        run: sf plugins install code-analyzer@latest
 
       - name: Verify Installed Plugins
         run: sf plugins
 
-       - name: Run Salesforce Code Analyzer
+      # 5. Run Salesforce Code Analyzer
+      - name: Run Salesforce Code Analyzer
         id: run-code-analyzer
         uses: forcedotcom/run-code-analyzer@v2
         with:
-          run-arguments: --workspace . --view detail --output-file sfca_results.html --output-file sfca_results.json
+          run-arguments: >-
+            --workspace .
+            --view detail
+            --output-file sfca_results.html
+            --output-file sfca_results.json
           results-artifact-name: salesforce-code-analyzer-results
           github-token: ${{ github.token }}
 
-
-      # Option 1: Quality gate on ALL files in the repository
-      - name: Fail on Critical/High Violations (All Files)
+      # 6. Code Analyzer Quality Gate
+      - name: Fail on Critical/High Violations
         if: |
           steps.run-code-analyzer.outputs.exit-code > 0 ||
           steps.run-code-analyzer.outputs.num-sev1-violations > 0 ||
@@ -77,25 +84,42 @@ jobs:
           steps.run-code-analyzer.outputs.num-violations > 10
         run: exit 1
 
+      # 7. Create Salesforce authentication file
+      - name: Prepare Salesforce Authentication
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SF_SDX_AUTH_URL }}
+        run: |
+          if [ -z "$SFDX_AUTH_URL" ]; then
+            echo "::error::SF_SDX_AUTH_URL secret is missing."
+            exit 1
+          fi
+
+          mkdir -p tmp
+          printf '%s' "$SFDX_AUTH_URL" > tmp/authfile.txt
+
+      # 8. Authenticate with Salesforce
       - name: Authenticate with Salesforce
         run: |
           sf org login sfdx-url \
             --sfdx-url-file tmp/authfile.txt \
             --set-default \
-            --alias fslSandbox
+            --alias "${{ env.ORG_DEFAULT_ALIAS }}"
 
+      # 9. Validate Salesforce Deployment
       - name: Validate Deployment
         run: |
           sf project deploy validate \
-            --target-org fslSandbox \
+            --target-org "${{ env.ORG_DEFAULT_ALIAS }}" \
             --manifest manifest/package.xml \
             --test-level RunLocalTests \
             --wait 60
 
+      # 10. Deploy only after changes are merged into sandbox
       - name: Deploy Components to Salesforce
+        if: github.event_name == 'push' && github.ref == 'refs/heads/sandbox'
         run: |
           sf project deploy start \
-            --target-org fslSandbox \
+            --target-org "${{ env.ORG_DEFAULT_ALIAS }}" \
             --manifest manifest/package.xml \
             --test-level RunLocalTests \
             --wait 60
